@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChefMate – Your Personal AI Cooking Assistant</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <span class="logo-icon">🍳</span>
+        <span class="logo-text">Chef<strong>Mate</strong></span>
+      </div>
+      <nav class="nav-links">
+        <a href="#home" class="nav-link active" onclick="switchTab('home')">Home</a>
+        <a href="#find" class="nav-link" onclick="switchTab('find')">Find Recipes</a>
+        <a href="#categories" class="nav-link" onclick="switchTab('categories')">Categories</a>
+        <a href="#chat" class="nav-link" onclick="switchTab('chat')">AI Chef</a>
+        <a href="#favourites" class="nav-link" onclick="switchTab('favourites')">Favourites <span id="favCount" class="badge">0</span></a>
+        <a href="#about" class="nav-link" onclick="switchTab('about')">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    
+    <!-- SECTION 1: HOME -->
+    <section id="tab-home" class="tab-pane active">
+      <div class="hero">
+        <div class="hero-badge">✨ Smart Cooking Assistant &bull; Turn What You Have into Great Food</div>
+        <h1 class="hero-title">Turn Your Ingredients into <span>Delicious Meals!</span></h1>
+        <p class="hero-subtitle">Don't know what to cook? Enter the items in your kitchen to discover personalized recipes, foolproof step-by-step cooking instructions, and smart kitchen tips.</p>
+        
+        <div class="hero-search-box">
+          <input type="text" id="quickIngredientInput" placeholder="e.g. Rice, Tomato, Onion, Potato..." onkeypress="handleQuickSearch(event)">
+          <button class="btn btn-primary" onclick="searchFromHero()">Find Recipes</button>
+          <button class="btn btn-accent" onclick="switchTab('chat')">💬 Ask AI Chef</button>
+        </div>
+
+        <div class="quick-tags">
+          <span class="tag-label">Popular Combos:</span>
+          <button class="pill-btn" onclick="quickFill(['Rice', 'Tomato', 'Onion', 'Potato'])">🍚 Rice, Tomato, Onion, Potato</button>
+          <button class="pill-btn" onclick="quickFill(['Pasta', 'Tomatoes', 'Garlic'])">🍝 Pasta, Tomatoes, Garlic</button>
+          <button class="pill-btn" onclick="quickFill(['Eggs', 'Bread', 'Butter', 'Cheese'])">🍳 Eggs, Bread, Cheese</button>
+        </div>
+      </div>
+
+      <!-- How ChefMate Works Section -->
+      <div class="section-container how-it-works-section">
+        <div class="section-header" style="text-align: center; display: block; margin-bottom: 2rem;">
+          <span style="color: var(--accent-orange); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Simple 3-Step Process</span>
+          <h2 style="font-size: 2.2rem; margin-top: 0.25rem;">How ChefMate Works</h2>
+          <p>Cooking great food with what you already have at home is as easy as 1-2-3</p>
+        </div>
+
+        <div class="how-it-works-grid">
+          <div class="step-card">
+            <div class="step-icon">🛒</div>
+            <span class="step-tag">Step 1</span>
+            <h3>Enter Ingredients</h3>
+            <p>Users enter ingredients available in their kitchen. Type items separated by commas or tap our quick pantry staples.</p>
+            <button class="step-action-btn" onclick="switchTab('find')">Try Adding Ingredients &rarr;</button>
+          </div>
+
+          <div class="step-card">
+            <div class="step-icon">✨</div>
+            <span class="step-tag">Step 2</span>
+            <h3>AI Finds Recipes</h3>
+            <p>AI analyses the ingredients and suggests suitable recipes, matching flavors and highlighting any small extra seasonings needed.</p>
+            <button class="step-action-btn" onclick="switchTab('find')">Discover Matched Recipes &rarr;</button>
+          </div>
+
+          <div class="step-card">
+            <div class="step-icon">🍳</div>
+            <span class="step-tag">Step 3</span>
+            <h3>Start Cooking</h3>
+            <p>Users select a recipe and view ingredients, quantities and step-by-step cooking instructions with tips and serving scaling.</p>
+            <button class="step-action-btn" onclick="openStarterRecipe()">Preview Recipe Guide &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Recipes Section -->
+      <div class="section-container">
+        <div class="section-header">
+          <div>
+            <h2>Popular Everyday Dishes</h2>
+            <p>Foolproof favorites ready in under 30 minutes</p>
+          </div>
+          <button class="btn btn-outline" onclick="switchTab('categories')">Browse All</button>
+        </div>
+        <div class="recipe-grid" id="popularGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FIND RECIPES -->
+    <section id="tab-find" class="tab-pane">
+      <div class="finder-container">
+        <div class="finder-header">
+          <span style="color: var(--accent-orange); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Smart Ingredient Matching</span>
+          <h2>Find Recipes by Your Ingredients</h2>
+          <p>Enter multiple ingredients separated by commas (e.g. <strong>Rice, Tomato, Onion, Potato</strong>). ChefMate will find and generate multiple tailored recipes!</p>
+        </div>
+
+        <div class="finder-panel">
+          <div class="input-row">
+            <input type="text" id="ingredientInput" placeholder="e.g. Rice, Tomato, Onion, Potato..." onkeypress="handleFinderInputKey(event)">
+            <button class="btn btn-primary" id="findRecipesBtn" onclick="handleFindRecipes()">Find Recipes</button>
+          </div>
+
+          <!-- Validation Warning Message -->
+          <div id="finderValidationMsg" class="warning-alert" style="display: none;"></div>
+
+          <div class="ingredients-list-wrap">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Detected Ingredients:</span>
+              <button onclick="clearAllIngredients()" style="background: none; border: none; color: var(--accent-orange); font-size: 0.8rem; cursor: pointer; font-weight: 600;">Clear All</button>
+            </div>
+            <div class="ingredients-list" id="ingredientChips"></div>
+          </div>
+
+          <!-- Common Pantry Shortcuts -->
+          <div class="staples-section">
+            <span class="label">Click to Add Quick Staples:</span>
+            <div class="staples-chips" id="staplesChips"></div>
+          </div>
+
+          <div class="filter-controls">
+            <div class="control-group">
+              <label>Dietary Preference</label>
+              <select id="finderDietary">
+                <option value="All">All Diets</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Eggetarian">Eggetarian</option>
+                <option value="Non-vegetarian">Non-vegetarian</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Allergies / Avoid</label>
+              <input type="text" id="finderAllergies" placeholder="e.g. Peanuts, Gluten, Dairy">
+            </div>
+            <div class="control-group">
+              <label>Servings</label>
+              <select id="finderServings">
+                <option value="1">1 Person</option>
+                <option value="2" selected>2 People</option>
+                <option value="4">4 People</option>
+                <option value="6">6 People</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="finderLoading" class="loading-state" style="display: none;">
+          <div class="spinner"></div>
+          <h3>Finding Matching Recipes with AI...</h3>
+          <p id="finderLoadingText">Analyzing ingredients...</p>
+        </div>
+
+        <!-- Error Message Banner -->
+        <div id="finderError" class="error-banner" style="display: none;">
+          <strong>AI Recipe Service Notice:</strong>
+          <p id="finderErrorText"></p>
+          <button class="btn btn-outline" style="margin-top: 0.75rem;" onclick="handleFindRecipes()">Retry Search</button>
+        </div>
+
+        <!-- Multiple Recipe Results -->
+        <div id="finderResultsWrapper" style="display: none; margin-top: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h3 style="font-size: 1.6rem; font-family: 'Playfair Display', serif;">Suggested Recipes</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);" id="resultsSubtext">Recipes curated for your pantry</p>
+            </div>
+          </div>
+          <div id="finderResults" class="recipe-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CATEGORIES -->
+    <section id="tab-categories" class="tab-pane">
+      <div class="category-header">
+        <span style="color: var(--accent-orange); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Browse by Course</span>
+        <h2>Explore Culinary Categories</h2>
+        <p>Explore ideas curated for every time of day</p>
+      </div>
+
+      <div class="category-nav" id="categoryNav">
+        <button class="cat-pill active" onclick="loadCategory('Breakfast', this)">🌅 Breakfast</button>
+        <button class="cat-pill" onclick="loadCategory('Lunch', this)">☀️ Lunch</button>
+        <button class="cat-pill" onclick="loadCategory('Dinner', this)">🌙 Dinner</button>
+        <button class="cat-pill" onclick="loadCategory('Snacks', this)">🍿 Snacks</button>
+        <button class="cat-pill" onclick="loadCategory('Desserts', this)">🍰 Desserts</button>
+        <button class="cat-pill" onclick="loadCategory('Healthy Meals', this)">🥗 Healthy Meals</button>
+      </div>
+
+      <div id="categoryResults" class="recipe-grid"></div>
+    </section>
+
+    <!-- SECTION 4: AI CHEF CHATBOT -->
+    <section id="tab-chat" class="tab-pane">
+      <div class="chat-wrapper">
+        <div class="chat-header">
+          <div class="chat-title-group">
+            <div class="avatar">👨‍🍳</div>
+            <div>
+              <h3>ChefMate Assistant</h3>
+              <p class="status-indicator">● Online & Ready to Cook</p>
+            </div>
+          </div>
+          <div class="dietary-bar">
+            <select id="chatDietary">
+              <option value="All">Diet: Any</option>
+              <option value="Vegetarian">Vegetarian</option>
+              <option value="Vegan">Vegan</option>
+              <option value="Eggetarian">Eggetarian</option>
+              <option value="Non-vegetarian">Non-vegetarian</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chat-body" id="chatMessages">
+          <div class="message chef-message">
+            <div class="bubble">
+              👋 Welcome to ChefMate! I am your personal AI cooking assistant.
+              <br><br>
+              Tell me what ingredients you have in your kitchen, or ask me things like:
+              <ul>
+                <li>"What can I cook with potatoes and onions?"</li>
+                <li>"Suggest a healthy breakfast"</li>
+                <li>"Give me a quick dinner recipe"</li>
+                <li>"What can I make with rice and tomatoes?"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick prompts -->
+        <div class="prompt-chips">
+          <button onclick="sendQuickPrompt('What can I cook with potatoes and onions?')">🥔 Potatoes & Onions</button>
+          <button onclick="sendQuickPrompt('Suggest a healthy breakfast.')">🥑 Healthy Breakfast</button>
+          <button onclick="sendQuickPrompt('Give me a quick dinner recipe under 20 minutes.')">⏱️ Quick Dinner</button>
+          <button onclick="sendQuickPrompt('What can I make with rice and tomatoes?')">🍅 Rice & Tomatoes</button>
+        </div>
+
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Ask ChefMate anything about cooking..." onkeypress="handleChatEnter(event)">
+          <button class="btn btn-primary" id="chatSendBtn" onclick="sendChatMessage()">Send 🚀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: FAVOURITES -->
+    <section id="tab-favourites" class="tab-pane">
+      <div class="fav-header">
+        <h2>Your Saved Favourites</h2>
+        <p>Recipes saved in your browser local storage for offline cooking</p>
+      </div>
+      <div id="favouritesGrid" class="recipe-grid"></div>
+    </section>
+
+    <!-- SECTION 6: ABOUT -->
+    <section id="tab-about" class="tab-pane">
+      <div class="about-card">
+        <h2>About ChefMate</h2>
+        <p class="tagline">"Turn Your Ingredients into Delicious Meals!"</p>
+        <p>ChefMate is an intelligent culinary assistant designed to solve the everyday question: <em>"What should I cook with what I have?"</em>. It helps users reduce food waste, cook wholesome meals, and explore new culinary ideas tailored to their kitchen ingredients.</p>
+
+        <h3>Core Platform Features</h3>
+        <ul>
+          <li><strong>Ingredient-Based Matching:</strong> Enter any combination of ingredients to discover recipes you can cook right away.</li>
+          <li><strong>Step-by-Step Guidance:</strong> Clear instructions with preparation and cooking times, serving scaling, and chef tips.</li>
+          <li><strong>Dietary & Allergy Filters:</strong> Support for vegetarian, vegan, and eggetarian diets with allergy safety awareness.</li>
+          <li><strong>Browser Storage:</strong> Keep your favourite recipes bookmarked on your device.</li>
+        </ul>
+
+        <div class="warning-box">
+          ⚠️ <strong>Food Safety Note:</strong> Estimated cooking times and costs are approximations. Users must always verify food packaging labels for allergen safety and exercise proper hygiene precautions.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipeModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div style="font-weight: 700; color: var(--text-dark); margin-bottom: 0.25rem;">
+      🍳 ChefMate &bull; Your Personal AI Cooking Assistant
+    </div>
+    <p>Turn Your Ingredients into Delicious Meals! &bull; Helping you cook fresh, wholesome food every day</p>
+    <p style="font-size: 0.75rem; color: #888; margin-top: 0.25rem;">Always verify food packaging labels for allergen safety</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

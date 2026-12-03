@@ -1,0 +1,6 @@
+{
+  "name": "ChefMate – AI Cooking Assistant",
+  "description": "Your Personal AI Cooking Assistant. Turn your ingredients into delicious meals with AI recipes, budget-friendly meal ideas, step-by-step guides, and a conversational kitchen assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
